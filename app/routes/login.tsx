@@ -85,6 +85,17 @@ export default function Login() {
     setLoading(true);
 
     try {
+      try {
+        if (
+          typeof document.hasStorageAccess === "function" &&
+          !(await document.hasStorageAccess()) &&
+          typeof document.requestStorageAccess === "function"
+        ) {
+          await document.requestStorageAccess();
+        }
+      } catch {
+        // Bearer auth remains available when Storage Access is denied.
+      }
       const response = await fetch("/api/auth/verify-login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -99,21 +110,12 @@ export default function Login() {
 
       localStorage.setItem("auth-token", data.token);
 
-      // Attempt to request Storage Access for third-party iframes (Safari/Chrome SAA)
-      try {
-        if (typeof document.hasStorageAccess === "function") {
-          const hasAccess = await document.hasStorageAccess();
-          if (!hasAccess && typeof document.requestStorageAccess === "function") {
-            await document.requestStorageAccess();
-          }
-        }
-      } catch {
-        // ignore SAA failures
-      }
-
       // Sync server cookie from Authorization if cookies were previously blocked
       try {
-        await fetch("/api/auth/sync-cookie", { method: "POST" });
+        await fetch("/api/auth/sync-cookie", {
+          method: "POST",
+          credentials: "include",
+        });
       } catch {
         // noop: 静默处理同步 cookie 失败
       }
