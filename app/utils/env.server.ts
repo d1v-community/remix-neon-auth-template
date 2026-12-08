@@ -12,6 +12,11 @@ const envSchema = z.object({
   STORAGE_PROJECT_ID: z.string().optional(),
   STORAGE_PROJECT_EMAIL: z.string().optional(),
   STORAGE_PUBLIC_BASE_URL: z.string().url().optional(),
+  // Injected by the d1v "d1v login" project integration
+  D1V_OAUTH_ISSUER: z.string().url().optional(),
+  D1V_OAUTH_CLIENT_ID: z.string().optional(),
+  D1V_OAUTH_CLIENT_SECRET: z.string().optional(),
+  D1V_OAUTH_APP_ORIGINS: z.string().optional(),
 });
 
 const parsed = envSchema.safeParse(process.env);
@@ -52,6 +57,10 @@ export const env = {
   STORAGE_PUBLIC_BASE_URL: parsed.success
     ? parsed.data.STORAGE_PUBLIC_BASE_URL
     : process.env.STORAGE_PUBLIC_BASE_URL,
+  D1V_OAUTH_ISSUER: process.env.D1V_OAUTH_ISSUER,
+  D1V_OAUTH_CLIENT_ID: process.env.D1V_OAUTH_CLIENT_ID,
+  D1V_OAUTH_CLIENT_SECRET: process.env.D1V_OAUTH_CLIENT_SECRET,
+  D1V_OAUTH_APP_ORIGINS: process.env.D1V_OAUTH_APP_ORIGINS,
 };
 
 export const isProd = env.NODE_ENV === "production";
