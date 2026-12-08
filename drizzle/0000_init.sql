@@ -21,3 +21,7 @@ create table if not exists verification_codes (
 );
 create index if not exists verification_codes_email_idx on verification_codes(email);
 create index if not exists verification_codes_email_purpose_idx on verification_codes(email, purpose);
+
+-- Sign in with d1v: idempotent so it also upgrades databases created before this column existed
+alter table users add column if not exists d1v_sub text;
+create unique index if not exists users_d1v_sub_idx on users(d1v_sub);
