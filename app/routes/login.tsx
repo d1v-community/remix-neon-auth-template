@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "@remix-run/react";
+import { useLoaderData, useNavigate, useSearchParams } from "@remix-run/react";
 import { ThemeToggleButton } from "~/components/ThemeToggleButton";
 import { ClientOnly } from "~/components/ClientOnly";
 import type { LoaderFunctionArgs } from "@remix-run/node";
 import { redirect } from "@remix-run/node";
+import { SignInWithD1v, d1vLoginErrorMessage } from "~/components/auth/SignInWithD1v";
+import { isD1vLoginEnabled } from "~/services/d1v-oauth.server";
 import { getUserFromRequest } from "~/utils/auth.server";
 
 export async function loader({ request }: LoaderFunctionArgs) {
@@ -11,11 +13,14 @@ export async function loader({ request }: LoaderFunctionArgs) {
   if (user) {
     return redirect("/");
   }
-  return null;
+  return { d1vLoginEnabled: isD1vLoginEnabled() };
 }
 
 export default function Login() {
   const navigate = useNavigate();
+  const { d1vLoginEnabled } = useLoaderData<typeof loader>();
+  const [searchParams] = useSearchParams();
+  const d1vError = d1vLoginErrorMessage(searchParams.get("d1v_error"));
   const [step, setStep] = useState<"email" | "code">("email");
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
@@ -172,11 +177,21 @@ export default function Login() {
             <p className="text-sm text-gray-600 dark:text-slate-400">Sign in with your email to continue.</p>
           </div>
 
-          {error && (
+          {(error || d1vError) && (
             <div className="bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-red-700 dark:text-red-300 px-4 py-3 rounded-lg mb-6">
-              {error}
+              {error || d1vError}
             </div>
           )}
+
+          {d1vLoginEnabled && step === "email" ? (
+            <div className="mb-6">
+              <SignInWithD1v
+                returnTo="/"
+                className="flex w-full items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-900 transition hover:bg-gray-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
+              />
+              <p className="mt-4 text-center text-xs font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-slate-400">or use your email</p>
+            </div>
+          ) : null}
 
           {step === "email" ? (
             <form onSubmit={handleSendCode} className="space-y-5">
