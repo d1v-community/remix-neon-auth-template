@@ -37,6 +37,7 @@ This project runs on d1v. Use the `d1v` CLI (install: `curl -fsSL https://d1v.ai
 - Missing a service? `d1v project ensure database pay pai storage email d1v-login --project-id <id>`, then `d1v init . --project-id <id>` to refresh `.env`.
 - AI: call PAI with the OpenAI SDK, `baseURL: process.env.D1V_PAI_BASE_URL` (already ends in `/v1`); list models with `GET $D1V_PAI_BASE_URL/models`.
 - Files: `uploadFile()` in `app/services/storage.server.ts`, docs in `docs/STORAGE.md`.
+- Jobs and cron: `scheduleJob()` / `cancelJob()` / `verifyD1vRequest()` in `app/services/jobs.server.ts`, crons in `d1v.json` + `d1v cron sync`, docs in `docs/JOBS.md` (enable with `d1v project ensure jobs`).
 - Ship: `d1v deploy preview --format json` and check the returned URL. Production (`d1v deploy prod`) only after the user confirms.
 - With `--format json`, CLI errors are JSON objects with `kind`, `code` and `hint`.
 

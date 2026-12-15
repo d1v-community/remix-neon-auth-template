@@ -1,10 +1,10 @@
 # Environment Variables Guide
 
 > **Provisioned by d1v.** This file documents the variables this template reads. d1v also injects
-> PAI (`D1V_PAI_*`), storage (`STORAGE_*`), email (`RESEND_*`), database (`PG*`, `NEON_*`) and
+> PAI (`D1V_PAI_*`), storage (`STORAGE_*`), jobs (`D1V_JOBS_*`, `D1V_CRON_SECRET`), email (`RESEND_*`), database (`PG*`, `NEON_*`) and
 > "Sign in with d1v" (`D1V_OAUTH_*`) variables. Each one is described in a `#` comment in `.env` and in the
 > full reference: https://www.d1v.ai/docs/environment. Enable a missing service with
-> `d1v project ensure <database|pay|pai|storage|email|d1v-login> --project-id <id>`.
+> `d1v project ensure <database|pay|pai|storage|email|d1v-login|jobs> --project-id <id>`.
 
 This guide explains all environment variables used in the Remix + Neon Email Authentication Template.
 
@@ -13,6 +13,7 @@ This guide explains all environment variables used in the Remix + Neon Email Aut
 - [Required Variables](#required-variables)
 - [Optional Variables](#optional-variables)
 - [How to Get Each Variable](#how-to-get-each-variable)
+- [d1v Jobs Variables](#d1v-jobs-variables)
 - [Security Best Practices](#security-best-practices)
 - [Examples](#examples)
 
@@ -291,6 +292,18 @@ For better deliverability, set up a custom domain:
 3. Enter your domain (e.g., `yourdomain.com`)
 4. Follow DNS verification steps
 5. Once verified, use this domain in your email template
+
+---
+
+## d1v Jobs Variables
+
+Injected by `d1v project ensure jobs --project-id <id>`. Used by `app/services/jobs.server.ts`; see [JOBS.md](./JOBS.md).
+
+| Variable | Example | Server only | Purpose |
+|---|---|---|---|
+| `D1V_JOBS_API_URL` | `https://jobs.d1v.ai/v1` | no | Jobs API base URL (this is the default) |
+| `D1V_JOBS_TOKEN` | `jobs_test_…` / `jobs_live_…` | yes | Schedules, reschedules and cancels jobs. Test token in development, swapped for the live token at production release |
+| `D1V_CRON_SECRET` | `whsec_…` | yes | Verifies job and cron deliveries (`X-D1V-Signature` or `Authorization: Bearer`). Same value in development and production |
 
 ---
 
