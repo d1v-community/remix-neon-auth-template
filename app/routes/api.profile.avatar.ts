@@ -1,7 +1,7 @@
 import { db } from "~/db/db.server";
 import { users } from "~/db/schema";
 import { requireUser } from "~/utils/auth.server";
-import { buildPublicStorageUrl, ensureFolder, uploadPrivateFile } from "~/services/storage.server";
+import { ensureFolder, publicFileUrl, uploadFile } from "~/services/storage.server";
 import { eq } from "drizzle-orm";
 
 const MAX_AVATAR_SIZE = 5 * 1024 * 1024;
@@ -45,16 +45,15 @@ export async function action({ request }: { request: Request }) {
 
     const rootFolder = await ensureFolder("profile-assets");
     const userFolder = await ensureFolder(user.id, rootFolder.id);
-    const uploaded = await uploadPrivateFile({
+    // Avatars are shown to other users, so they are uploaded as public files.
+    const uploaded = await uploadFile(file, {
       filename: sanitizeFilename(file.name || "avatar"),
-      mimeType: file.type || "application/octet-stream",
-      size: file.size,
+      mimeType: file.type || undefined,
+      visibility: "public",
       folderId: userFolder.id,
-      file,
     });
 
-    const fallbackUrl = buildPublicStorageUrl(uploaded.id);
-    const avatarUrl = fallbackUrl ?? uploaded.id;
+    const avatarUrl = publicFileUrl(uploaded.id);
 
     await db
       .update(users)
