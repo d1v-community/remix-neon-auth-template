@@ -15,7 +15,8 @@
     "typecheck": "tsc --noEmit --pretty",
     "typecheck:watch": "tsc --noEmit --watch",
     "db:migrate": "node scripts/migrate.mjs",
-    "db:seed": "node scripts/seed.mjs"
+    "db:seed": "node scripts/seed.mjs",
+    "build:cloudflare": "pnpm run build && node scripts/build-cloudflare.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.0.2",
